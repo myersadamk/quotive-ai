@@ -1,0 +1,128 @@
+taxonomy:
+  version: "v5.0"
+  description: "Minimal-seed taxonomy for organic vocabulary growth via semantic deduplication"
+
+  # Global similarity configuration for semantic deduplication
+  similarity:
+    embedding-model: mxbai-embed-large
+    default-threshold: 0.82
+    dynamic-adjustment: 0.15
+
+  pillars:
+    # ═══════════════════════════════════════════════════════════════════
+    # EMOTIONAL DIMENSION
+    # ═══════════════════════════════════════════════════════════════════
+
+    mood:
+      display-name: "Mood"
+      description: "Emotional state the quote evokes"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      similarity:
+        base-threshold: 0.78
+      values:
+        - calm
+        - energetic
+        - melancholic
+        - unknown
+
+    tone:
+      display-name: "Tone"
+      description: "Voice and delivery style"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      similarity:
+        base-threshold: 0.80
+      values:
+        - serious
+        - humorous
+        - poetic
+        - unknown
+
+    sentiment:
+      display-name: "Sentiment"
+      description: "Emotional valence"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      values:
+        - positive
+        - negative
+        - neutral
+        - unknown
+
+    # ═══════════════════════════════════════════════════════════════════
+    # CONTENT DIMENSION
+    # ═══════════════════════════════════════════════════════════════════
+
+    topic:
+      display-name: "Topic"
+      description: "Subject matter"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      similarity:
+        base-threshold: 0.85
+      values:
+        - love
+        - wisdom
+        - resilience
+        - unknown
+
+    domain:
+      display-name: "Domain"
+      description: "Field or discipline"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      values:
+        - philosophy
+        - science
+        - art
+        - unknown
+
+    # ═══════════════════════════════════════════════════════════════════
+    # CONTEXT DIMENSION
+    # ═══════════════════════════════════════════════════════════════════
+
+    occasion:
+      display-name: "Occasion"
+      description: "When to use it"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      values:
+        - everyday
+        - celebration
+        - crisis
+        - unknown
+
+    era:
+      display-name: "Era"
+      description: "Historical context"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      values:
+        - ancient
+        - modern
+        - contemporary
+        - unknown
+
+    # ═══════════════════════════════════════════════════════════════════
+    # PURPOSE DIMENSION
+    # ═══════════════════════════════════════════════════════════════════
+
+    intent:
+      display-name: "Intent"
+      description: "What the quote aims to do"
+      growth:
+        mode: unlimited
+        soft-target: 30
+      values:
+        - inspire
+        - instruct
+        - comfort
+        - unknown

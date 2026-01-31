@@ -1,0 +1,29 @@
+server:
+  # Use Spring's ForwardedHeaderFilter to process X-Forwarded-* headers
+  # This enables testing with tools like ngrok and allows integration tests
+  # to simulate different client IPs. In production, use 'native' instead.
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/quoteiq
+    username: quoteiq
+    password: quoteiq_dev
+
+logging:
+  level:
+    org.springframework.jdbc.core: DEBUG
+    io.github.myersadamk.quote.iq: DEBUG
+    org.springframework.security: DEBUG
+
+# Expose actuator endpoints for dev testing
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+# Faster embedding job for local development
+quotive-ai:
+  embedding:
+    job-interval-ms: 10000

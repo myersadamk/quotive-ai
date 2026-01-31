@@ -1,0 +1,301 @@
+"""
+QuoteIQ GraphQL Schema
+A smart, personalized quotes API for mood-aware, feedback-driven quote delivery.
+
+This schema represents Phase 1 (MVP) of the QuoteIQ roadmap, providing:
+- Quote retrieval (by ID, random, personalized)
+- Semantic and literal search
+- User feedback tracking
+- Basic personalization support
+
+Design principles:
+- Minimal but complete for MVP
+- Feedback-driven personalization
+- Mood and sentiment awareness
+- Tag-based filtering
+"""
+
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+# ============================================
+# Query Root
+# ============================================
+
+type Query {
+  """
+  Retrieve a specific quote by ID
+  """
+  quote(id: ID!): Quote
+
+  """
+  Fetch quotes with optional filters and pagination.
+  Returns quotes with their associated labels in random order.
+  """
+  fetchQuotes(
+    """Filter by label keys (e.g., 'mood.calm', 'topic.courage')"""
+    tags: [String!]
+    """Filter by user ID for personalized results (optional, reserved for future use)"""
+    userId: ID
+    """Maximum number of results (default: 20)"""
+    limit: Int = 20
+    """Offset for pagination (default: 0)"""
+    offset: Int = 0
+  ): [Quote!]!
+
+  """
+  Search quotes using semantic (embedding-based) or literal text search
+  """
+  searchQuotes(
+    """Search query - can be keywords or semantic phrase"""
+    query: String!
+    """Optional tag filters"""
+    tags: [String!]
+    """Maximum number of results (default: 10)"""
+    limit: Int = 10
+  ): [Quote!]!
+
+  """
+  Get a personalized quote for a specific user based on their feedback history
+  """
+  personalizedQuote(
+    """User ID (can be Slack user ID or internal user ID)"""
+    userId: ID!
+    """Optional mood hint to guide selection"""
+    mood: String
+  ): Quote
+
+  """
+  Get user profile and preferences
+  """
+  user(id: ID!): UserProfile
+
+  """
+  List all labels in the catalog
+  """
+  labels: [Label!]!
+
+  """
+  List labels by category (e.g., 'mood', 'topic', 'tone')
+  """
+  labelsByCategory(category: String!): [Label!]!
+
+  """
+  List available tags with usage counts
+  """
+  tags(limit: Int = 50): [Tag!]!
+
+  """
+  Find quotes semantically similar to the given quote.
+  Uses vector embedding similarity search.
+  Requires the source quote to have an embedding generated (returns error otherwise).
+  """
+  similarQuotes(
+    """The quote ID to find similar quotes for"""
+    quoteId: ID!
+    """Maximum number of results (default: 5)"""
+    limit: Int = 5
+  ): [Quote!]!
+}
+
+# ============================================
+# Mutation Root
+# ============================================
+
+type Mutation {
+  """
+  Submit feedback on a quote. Requires authentication.
+  User is derived from the auth token - not provided by client.
+  """
+  submitFeedback(quoteId: ID!, reaction: Reaction!): Feedback!
+
+  """
+  Update current user's preferences. Requires authentication.
+  Only affects the authenticated user's own profile.
+  """
+  updatePreferences(input: PreferencesInput!): UserProfile!
+}
+
+"""
+User feedback on a quote.
+"""
+type Feedback {
+  """Quote that received feedback"""
+  quoteId: ID!
+
+  """Type of reaction"""
+  reaction: Reaction!
+
+  """When feedback was submitted"""
+  createdAt: String!
+}
+
+"""
+User profile with preferences.
+"""
+type UserProfile {
+  """Internal user ID"""
+  id: ID!
+
+  """Language preference (e.g., 'en', 'es')"""
+  langPref: String!
+
+  """Account creation timestamp"""
+  createdAt: String!
+}
+
+"""
+Input for updating user preferences.
+"""
+input PreferencesInput {
+  """Language preference (e.g., 'en', 'es')"""
+  langPref: String
+}
+
+# ============================================
+# Core Types
+# ============================================
+
+"""
+A quote with metadata, tags, sentiment, and source information
+"""
+type Quote {
+  """Unique identifier"""
+  id: ID!
+
+  """The quote text"""
+  text: String!
+
+  """Author name"""
+  authorName: String!
+
+  """Author entity (loaded via DataLoader)"""
+  author: Author
+
+  """Source information (book, speech, etc.)"""
+  source: String
+
+  """Source year"""
+  sourceYear: Int
+
+  """AI-generated labels for this quote (loaded via DataLoader)"""
+  labels: [Label!]!
+}
+
+"""
+Author information
+"""
+type Author {
+  """Unique identifier"""
+  id: ID!
+
+  """Author's full name"""
+  name: String!
+
+  """Brief biography or description"""
+  bio: String
+
+  """Birth year (if known)"""
+  birthYear: Int
+
+  """Death year (if known)"""
+  deathYear: Int
+
+  """Number of quotes by this author"""
+  quoteCount: Int!
+}
+
+"""
+Tag with usage statistics
+"""
+type Tag {
+  """Tag name (e.g., 'courage', 'humor')"""
+  name: String!
+
+  """Number of quotes with this tag"""
+  count: Int!
+
+  """Optional description"""
+  description: String
+}
+
+"""
+Label from the AI enrichment catalog.
+Labels are used to categorize quotes by mood, topic, tone, etc.
+When assigned via AI enrichment, includes confidence and rationale.
+"""
+type Label {
+  """Unique identifier"""
+  id: ID!
+
+  """Label key in format 'category.value' (e.g., 'mood.calm')"""
+  key: String!
+
+  """Human-readable display name"""
+  displayName: String!
+
+  """Label category (e.g., 'mood', 'topic', 'tone')"""
+  category: String!
+
+  """
+  Confidence score [0.0, 1.0] when label is AI-assigned.
+  Null for catalog labels or manually assigned labels.
+  """
+  confidence: Float
+
+  """
+  Explanation for why this label was assigned.
+  Provided by LLM during automatic labeling.
+  Null for catalog labels or manually assigned labels.
+  """
+  rationale: String
+}
+
+# ============================================
+# Enums
+# ============================================
+
+"""
+User reaction types
+"""
+enum Reaction {
+  """Thumbs up - user liked the quote"""
+  UPVOTE
+
+  """Thumbs down - user disliked the quote"""
+  DOWNVOTE
+
+  """Favorite - user saved/loved the quote"""
+  FAVORITE
+}
+
+"""
+Quote collection types
+"""
+enum CollectionType {
+  """Publicly available quotes"""
+  PUBLIC
+
+  """Workspace or team-specific quotes"""
+  WORKSPACE
+
+  """Creator-uploaded premium quotes"""
+  CREATOR
+}
+
+"""
+Platform types for user identification
+"""
+enum Platform {
+  """Slack workspace user"""
+  SLACK
+
+  """Web application user"""
+  WEB
+
+  """API consumer"""
+  API
+}
+

@@ -1,0 +1,86 @@
+spring:
+  # No default profile - explicitly activate with --spring.profiles.active=dev for local dev
+  config:
+    import: classpath:taxonomy.yml
+  application:
+    name: quotive-ai
+  datasource:
+    url: jdbc:postgresql://localhost:5432/quoteiq
+    username: quoteiq
+    password: quoteiq_dev
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 16
+      minimum-idle: 2
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      # TODO: Tune based on production load patterns
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  graphql:
+    graphiql:
+      enabled: true
+      path: /graphiql
+  ai:
+    model:
+      embedding: ollama
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: ${OLLAMA_MODEL:llama3.2:3b}
+          temperature: 0.3
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:mxbai-embed-large}
+
+server:
+  port: 8080
+
+logging:
+  level:
+    io.github.myersadamk: DEBUG
+    org.flywaydb: INFO
+
+# OpenAPI / Swagger UI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: method
+
+quotive-ai:
+  import:
+    chunk-size: 1000
+  embedding:
+    enabled: false
+    model-name: mxbai-embed-large
+    model-version: v1
+    dimensions: 1024
+    batch-size: 10
+    timeout-seconds: 60
+    job-interval-ms: 60000
+  labeling:
+    enabled: true
+    model-name: llama3.2
+    model-version: 3b
+    batch-size: 10
+    timeout-seconds: 45
+    job-interval-ms: 10000
+    concurrency: 10
+    pillars: []  # empty = all pillars; or specify subset like [mood, tone, topic]
+  features:
+    embeddings-enabled: false
+    author-enrichment-enabled: false
+  cache:
+    label-ttl-minutes: 60
+
